@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyOS - Edição Final</title>
+    <style>
+        /* CONFIGURAÇÕES GERAIS */
+        body {
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .smartphone {
+            width: 310px;
+            height: 630px;
+            /* SEU PLANO DE FUNDO AQUI */
+            background-image: url("https://i.pinimg.com/736x/f2/aa/b0/f2aab061b9d11e5981d029f7b50412ac.jpg");
+            background-size: cover;
+            background-position: center;
+            
+            border: 10px solid #222;
+            border-radius: 40px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        /* BARRA DE STATUS */
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 25px;
+            color: white;
+            font-size: 13px;
+            font-weight: bold;
+            z-index: 5;
+            background: rgba(0,0,0,0.2);
+            backdrop-filter: blur(5px);
+        }
+
+        /* GRADE DE APPS */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            padding: 25px;
+            transition: transform 0.4s ease, filter 0.4s ease;
+        }
+
+        .app-icon {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: white;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .icon-shape {
+            width: 55px;
+            height: 55px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 28px;
+            margin-bottom: 5px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        /* CORES DOS APPS */
+        .maps { background: #34a853; }
+        .camera { background: #5f6368; }
+        .phone { background: #2ecc71; }
+        .music { background: #9b59b6; }
+        .chat { background: #3498db; }
+
+        span { font-size: 11px; font-weight: 500; }
+
+        /* JANELA DO APP */
+        #app-window {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #000;
+            z-index: 100;
+            display: none;
+            flex-direction: column;
+            transform: translateY(100%);
+            transition: transform 0.4s cubic-bezier(0.1, 0.7, 0.1, 1);
+        }
+
+        #app-window.open {
+            display: flex;
+            transform: translateY(0);
+        }
+
+        iframe, video { width: 100%; height: 100%; border: none; }
+
+        /* BARRA DE SAÍDA (HOME BAR) */
+        .home-bar-container {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 35px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+            cursor: pointer;
+        }
+
+        .home-bar {
+            width: 100px;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            transition: 0.3s;
+        }
+
+        .home-bar-container:hover .home-bar {
+            background: #fff;
+            width: 130px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="smartphone">
+        <div class="status-bar">
+            <span id="clock">00:00</span>
+            <span>📶 🔋</span>
+        </div>
+
+        <div class="grid-container" id="main-grid">
+            <div class="app-icon" onclick="launchApp('https://www.google.com/maps/embed')">
+                <div class="icon-shape maps">📍</div>
+                <span>Maps</span>
+            </div>
+            
+            <div class="app-icon" onclick="launchCamera()">
+                <div class="icon-shape camera">📷</div>
+                <span>Câmera</span>
+            </div>
+
+            <div class="app-icon" onclick="alert('Ligando para Emergência...')">
+                <div class="icon-shape phone">📞</div>
+                <span>Telefone</span>
+            </div>
+
+            <div class="app-icon" onclick="launchApp('https://open.spotify.com/embed/playlist/37i9dQZF1DXcBWIGoYBM3M')">
+                <div class="icon-shape music">🎵</div>
+                <span>Música</span>
+            </div>
+
+            <div class="app-icon" onclick="alert('Chat: Sem novas mensagens')">
+                <div class="icon-shape chat">💬</div>
+                <span>Chat</span>
+            </div>
+        </div>
+
+        <div id="app-window">
+            <iframe id="app-frame" src=""></iframe>
+            <video id="webcam" autoplay playsinline style="display:none;"></video>
+            
+            <div class="home-bar-container" onclick="exitApp()">
+                <div class="home-bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ATUALIZAÇÃO DO RELÓGIO
+        function updateClock() {
+            const now = new Date();
+            const time = now.toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'});
+            document.getElementById('clock').textContent = time;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        const appWindow = document.getElementById('app-window');
+        const frame = document.getElementById('app-frame');
+        const video = document.getElementById('webcam');
+
+        // FUNÇÃO ABRIR APP
+        function launchApp(url) {
+            frame.src = url;
+            frame.style.display = "block";
+            video.style.display = "none";
+            appWindow.style.display = "flex";
+            setTimeout(() => appWindow.classList.add('open'), 10);
+        }
+
+        // FUNÇÃO CÂMERA
+        async function launchCamera() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                video.srcObject = stream;
+                frame.style.display = "none";
+                video.style.display = "block";
+                appWindow.style.display = "flex";
+                setTimeout(() => appWindow.classList.add('open'), 10);
+            } catch (err) {
+                alert("Erro: Aceda via Live Server para usar a câmara.");
+            }
+        }
+
+        // FUNÇÃO SAIR (BARRA DE SAÍDA)
+        function exitApp() {
+            appWindow.classList.remove('open');
+            setTimeout(() => {
+                appWindow.style.display = "none";
+                frame.src = "";
+                if (video.srcObject) {
+                    video.srcObject.getTracks().forEach(t => t.stop());
+                }
+            }, 400);
+        }
+    </script>
+</body>
+</html>
